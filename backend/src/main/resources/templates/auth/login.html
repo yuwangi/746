@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('用户登录')"></head>
+<body class="auth-bg">
+    <div class="auth-card">
+        <h2>欢迎回来</h2>
+        <p class="auth-subtitle">请登录您的账户</p>
+        
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${param.error} and ${error == null}" class="alert alert-error">
+            用户名或密码错误
+        </div>
+        <!-- Clear session error after display (optional, handled by controller mostly but thymeleaf can't easily clear session) -->
+        <!-- Better approach: Controller ensures session attribute is flash attribute or manual management -->
+        <div th:if="${param.logout}" class="alert alert-info">
+            您已成功退出
+        </div>
+        <div th:if="${param.registerSuccess}" class="alert alert-success">
+            注册成功，请登录
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="username">用户名或邮箱</label>
+                <input type="text" id="username" name="username" required autofocus placeholder="请输入用户名或邮箱">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码">
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="remember-me" name="remember-me">
+                <label for="remember-me">7天内自动登录</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">登录</button>
+        </form>
+        
+        <div class="auth-footer">
+            还没有账号？ <a th:href="@{/register}">立即注册</a>
+        </div>
+    </div>
+</body>
+</html>

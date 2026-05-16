@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head(${news.title})"></head>
+<body>
+    <nav th:replace="fragments/layout :: navbar"></nav>
+
+    <div class="container main-content">
+        <div class="news-detail card">
+            <div class="news-header">
+                <span class="badge" th:text="${news.category}">分类</span>
+                <h1 th:text="${news.title}">新闻标题</h1>
+                <div class="meta">
+                    <span>发布于 <span th:text="${#temporals.format(news.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                    <span>作者: <span th:text="${news.author.username}">作者</span></span>
+                </div>
+            </div>
+
+            <div class="news-cover" th:if="${news.coverImage}">
+                <img th:src="@{${news.coverImage}}" alt="新闻封面">
+            </div>
+
+            <div class="news-summary" th:if="${news.summary}">
+                <strong>摘要：</strong> <span th:text="${news.summary}">摘要内容</span>
+            </div>
+
+            <hr>
+
+            <div class="news-body" th:utext="${news.content}">
+                新闻内容
+            </div>
+
+            <div class="news-footer">
+                <a th:href="@{/news}" class="btn btn-secondary">返回列表</a>
+                <a th:href="@{/news/edit/{id}(id=${news.id})}" class="btn btn-warning">编辑</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

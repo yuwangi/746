@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">News System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav th:fragment="navbar" class="navbar" sec:authorize="isAuthenticated()">
+        <div class="nav-brand">NewsAdmin</div>
+        <div class="nav-links">
+            <a th:href="@{/news}">新闻管理</a>
+            <a th:href="@{/user/password}">修改密码</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">退出登录</button>
+            </form>
+        </div>
+    </nav>
+    
+    <div th:fragment="footer" class="footer">
+        <p>&copy; 2026 News Management System. All rights reserved.</p>
+    </div>
+    <div th:fragment="scripts">
+        <div id="confirmModal" class="modal">
+            <div class="modal-content">
+                <h3>确认操作</h3>
+                <p id="confirmMessage">确定要执行此操作吗？</p>
+                <div class="modal-actions">
+                    <button id="confirmBtn" class="btn btn-danger">确定</button>
+                    <button onclick="closeModal()" class="btn btn-secondary">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let targetUrl = '';
+
+            function showConfirm(url, message) {
+                targetUrl = url;
+                document.getElementById('confirmMessage').textContent = message || '确定要执行此操作吗？';
+                document.getElementById('confirmModal').style.display = 'flex';
+                // Trigger animation reset
+                const modalParams = document.querySelector('.modal-content');
+                modalParams.style.animation = 'none';
+                modalParams.offsetHeight; /* trigger reflow */
+                modalParams.style.animation = null; 
+                return false;
+            }
+
+            function closeModal() {
+                var modal = document.getElementById('confirmModal');
+                modal.style.opacity = '0';
+                setTimeout(function() {
+                    modal.style.display = 'none';
+                    modal.style.opacity = '1';
+                }, 300);
+            }
+
+            document.getElementById('confirmBtn').onclick = function() {
+                window.location.href = targetUrl;
+            };
+
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                if (event.target == document.getElementById('confirmModal')) {
+                    closeModal();
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>

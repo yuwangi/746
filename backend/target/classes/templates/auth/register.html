@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('用户注册')"></head>
+<body class="auth-bg">
+    <div class="auth-card">
+        <h2>创建账户</h2>
+        <p class="auth-subtitle">加入我们的新闻管理平台</p>
+        
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" th:field="*{username}" required placeholder="3-20字符，字母数字组合" pattern="^[a-zA-Z0-9]{3,20}$" title="用户名必须是3-20位的字母或数字">
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" th:field="*{email}" required placeholder="请输入有效邮箱">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" th:field="*{password}" required placeholder="8-20字符，包含字母和数字" pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$" title="密码必须是8-20位，且包含字母和数字">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="请再次输入密码">
+                <span id="passwordError" class="error-text"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">注册</button>
+        </form>
+        
+        <div class="auth-footer">
+            已有账号？ <a th:href="@{/login}">立即登录</a>
+        </div>
+    </div>
+
+    <script>
+        function validateForm() {
+            var password = document.getElementById("password").value;
+            var confirmPassword = document.getElementById("confirmPassword").value;
+            if (password != confirmPassword) {
+                document.getElementById("passwordError").innerHTML = "两次输入的密码不一致";
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

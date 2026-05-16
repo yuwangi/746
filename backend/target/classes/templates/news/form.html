@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${news.id == null ? '添加新闻' : '编辑新闻'}">News Form</title>
+    <!-- Include Layout Head -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Quill CSS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+    <nav th:replace="fragments/layout :: navbar"></nav>
+
+    <div class="container main-content">
+        <div class="card form-card">
+            <h2 th:text="${news.id == null ? '添加新闻' : '编辑新闻'}">添加新闻</h2>
+            
+            <form th:action="@{/news/save}" th:object="${news}" method="post" enctype="multipart/form-data" id="newsForm">
+                <input type="hidden" th:field="*{id}">
+                
+                <div class="form-group">
+                    <label for="title">新闻标题</label>
+                    <input type="text" id="title" th:field="*{title}" required maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">分类</label>
+                    <select id="category" th:field="*{category}" required>
+                        <option value="政治">政治</option>
+                        <option value="经济">经济</option>
+                        <option value="科技">科技</option>
+                        <option value="体育">体育</option>
+                        <option value="娱乐">娱乐</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="summary">摘要 (可选)</label>
+                    <textarea id="summary" th:field="*{summary}" maxlength="200" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="coverImageFile">封面图片</label>
+                    <input type="file" id="coverImageFile" name="coverImageFile" accept="image/*">
+                    <div th:if="${news.coverImage}" class="current-image">
+                        <p>当前封面:</p>
+                        <img th:src="@{${news.coverImage}}" alt="Cover" style="max-height: 100px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>新闻内容</label>
+                    <div id="editor-container" style="height: 300px;"></div>
+                    <input type="hidden" id="content" th:field="*{content}">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a th:href="@{/news}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quill JS -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script>
+        var quill = new Quill('#editor-container', {
+            theme: 'snow',
+            placeholder: '在此输入新闻内容...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+                    ['blockquote', 'code-block'],
+                    [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+                    [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+                    [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+                    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                    [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+                    [{ 'font': [] }],
+                    [{ 'align': [] }],
+                    ['clean']                                         // remove formatting button
+                ]
+            }
+        });
+
+        // Load existing content
+        var content = document.getElementById('content').value;
+        if (content) {
+            quill.root.innerHTML = content;
+        }
+
+        // Sync content on submit
+        var form = document.getElementById('newsForm');
+        form.onsubmit = function() {
+            var contentInput = document.getElementById('content');
+            contentInput.value = quill.root.innerHTML;
+        };
+    </script>
+</body>
+</html>
